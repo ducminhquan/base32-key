@@ -1,0 +1,16 @@
+# Advisories that OSV-Scanner (and so OpenSSF Scorecard) should not report.
+# Remove each entry once a fixed version can be installed.
+
+# minimatch 10.x pulled in by typedoc (dev only, used to build the API docs).
+# The fix is only in minimatch 11.0.8, which typedoc 0.28 cannot use (it calls
+# Minimatch#matchOne, removed in 11). typedoc only matches the globs in our own
+# typedoc.json, so neither untrusted patterns nor escape() are involved.
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-31
+reason = "minimatch 10.x via typedoc, dev-only docs build on trusted globs; fix needs minimatch 11, which typedoc 0.28 does not support"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-31
+reason = "minimatch 10.x via typedoc, dev-only docs build on trusted globs; fix needs minimatch 11, which typedoc 0.28 does not support"
