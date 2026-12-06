@@ -1,0 +1,27 @@
+name: base32_key
+description: >-
+  Human-friendly Base32 keys with a check digit per group: product keys,
+  vouchers and codes people type. Signed keys and key templates. Pure Dart,
+  works in Flutter on every platform including the web.
+version: 1.0.0
+homepage: https://github.com/ducminhquan/base32-key
+repository: https://github.com/ducminhquan/base32-key/tree/master/dart
+issue_tracker: https://github.com/ducminhquan/base32-key/issues
+documentation: https://github.com/ducminhquan/base32-key/blob/master/dart/README.md
+topics:
+  - base32
+  - license-key
+  - checksum
+  - voucher
+  - hmac
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  crypto: ^3.0.3
+
+dev_dependencies:
+  lints: '>=2.1.0 <7.0.0'
+  stream_channel: ^2.1.0
+  test: ^1.24.0

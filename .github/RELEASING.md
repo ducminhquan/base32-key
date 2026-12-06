@@ -59,11 +59,25 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 
 Go needs no setup: a Go module is published by pushing a tag, and the Go module proxy picks it up.
 
+### One-time setup on pub.dev (Dart)
+
+pub.dev only automates publishing for a package that already exists, so the first version is uploaded by hand.
+
+1. Publish 1.0.0 from a computer with the Dart SDK, signed in with the Google account that should own the package: `cd dart && dart pub publish`. Optionally move the package to a [verified publisher](https://dart.dev/tools/pub/verified-publishers) afterwards.
+2. On [pub.dev/packages/base32_key/admin](https://pub.dev/packages/base32_key/admin), under **Automated publishing**, tick **Enable publishing from GitHub Actions** and fill in:
+   - Repository: `ducminhquan/base32-key`
+   - Tag pattern: `dart/v{{version}}`
+   - Tick **Enable publishing from push events** and **Enable publishing from workflow_dispatch events** (the release workflow starts the upload with a dispatch on the tag).
+   - Tick **Require GitHub Actions environment**, environment `pub.dev`.
+3. In GitHub, _Settings → Environments → New environment_ `pub.dev`, tick **Required reviewers** and add yourself, so every upload waits for your approval. You may also limit **Deployment branches and tags** to tags matching `dart/v*`.
+
 ### Cutting a release
 
-1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), and/or `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`). Merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `both`, `python` or `go`.
+1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), and/or `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`), and/or `version` in `dart/pubspec.yaml` and `packageVersion` in `dart/lib/src/version.dart` (with a line in `dart/CHANGELOG.md`). Merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `both` (Python and Go), `python`, `go` or `dart`.
 3. Python: if the `pypi` environment has required reviewers, approve the **python-publish** job on the run page. The workflow tags `python/vX.Y.Z` and uploads to PyPI with attestations. A version that is already on PyPI is skipped.
 4. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
+
+5. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.

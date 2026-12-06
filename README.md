@@ -11,6 +11,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -342,6 +343,10 @@ The [python](python/) and [go](go/) folders hold ports with the same features ex
 
     pip install base32-key                              # Python 3.9+
     go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
+
+The [dart](dart/) folder holds a pure Dart port with the same library features (no CLI), for Dart 3 and Flutter on every platform including the web:
+
+    dart pub add base32_key                             # or: flutter pub add base32_key
 
 ## Specification
 
