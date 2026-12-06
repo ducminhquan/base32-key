@@ -14,7 +14,7 @@ fn from_hex_input() {
     for bad in ["", "0x", "xyz", "c0ffée"] {
         let err = from_hex(bad, &o).unwrap_err();
         assert_eq!(err.code(), ErrorCode::InvalidHex, "{bad}");
-        assert!(!err.message().is_empty());
+        assert_ne!(err.message(), "");
     }
     assert_eq!(from_hex("c0ffee", &o.clone().case(Case::Auto)).unwrap_err().code(), ErrorCode::InvalidOptions);
     assert_eq!(from_hex("c0ffee", &o.clone().prefix("a-b")).unwrap_err().code(), ErrorCode::InvalidOptions);
@@ -124,6 +124,6 @@ fn suggestions() {
     let o = Options::default();
     assert_eq!(suggest("222ET-3ZZGN", &o, 5).unwrap(), Vec::<String>::new());
     assert_eq!(suggest("222TE-3ZZNG", &o, 5).unwrap(), ["222ET-3ZZGN"]);
-    assert!(suggest("222TE-3ZZNG", &o.clone().groups(3), 5).unwrap().is_empty());
+    assert_eq!(suggest("222TE-3ZZNG", &o.clone().groups(3), 5).unwrap(), Vec::<String>::new());
     assert_eq!(suggest("aaa3n-b99qw", &o.clone().case(Case::Auto), 5).unwrap(), ["aaan3-b99qw"]);
 }
