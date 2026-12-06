@@ -11,6 +11,8 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
+[![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -338,10 +340,11 @@ import vectors from 'base32-key/test-vectors.json' with { type: 'json' };
 
 ### Other languages
 
-The [python](python/) and [go](go/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, key templates, and a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
+The [python](python/), [go](go/) and [rust](rust/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, key templates, and a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
 
     pip install base32-key                              # Python 3.9+
     go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
+    cargo add base32-key                                # Rust 1.85+
 
 ## Specification
 
