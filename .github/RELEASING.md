@@ -41,9 +41,9 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 - To stage an existing tag again (for example after a rejected version or a trusted publisher fix), run the workflow and enter the tag.
 - Staged publishing needs npm 11.15.0 or later and a GitHub-hosted runner. The publish job uses Node 24 and upgrades npm if it is older.
 
-## Python and Go ports
+## Python, Go, Rust, Dart and Kotlin ports
 
-[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/` and `rust/`. Their versions are separate from the npm package.
+[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/`, `rust/`, `dart/` and `kotlin/`. Their versions are separate from the npm package.
 
 ### One-time setup on PyPI
 
@@ -93,6 +93,38 @@ pub.dev only automates publishing for a package that already exists, so the firs
 6. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+
+### Kotlin: one-time setup on Maven Central
+
+The Kotlin port is published as `io.github.ducminhquan:base32-key` through the [Central Portal](https://central.sonatype.com). Maven Central needs a verified namespace, a GPG signature on every file and a token for the upload.
+
+1. Sign in to [central.sonatype.com](https://central.sonatype.com) **with GitHub** (as `ducminhquan`). The namespace `io.github.ducminhquan` is then created and verified for you; check it under _Publishing → Namespaces_. (With an email sign-in, add the namespace yourself and verify it by creating the temporary public repository the portal names.)
+2. Make a user token: _avatar → View Account → Generate User Token_. Copy the username and the password it shows; they are shown only once.
+3. Make a GPG key for signing, on your own computer:
+
+   ```sh
+   gpg --quick-gen-key "base32-key release <you@example.com>" ed25519 sign 3y
+   gpg --list-secret-keys --keyid-format long          # note the key id after "ed25519/"
+   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
+   gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>
+   gpg --armor --export-secret-keys <KEY_ID> > signing-key.asc
+   ```
+
+   Maven Central looks the public key up on these key servers, so the upload fails until it is there. keys.openpgp.org also sends a mail to confirm the address.
+
+4. In GitHub, _Settings → Environments → New environment_ `maven-central`. Tick **Required reviewers** and add yourself, and set **Deployment branches and tags** to `master` only. Then add these **environment secrets** (not repository secrets, so they are only readable after you approve):
+   - `MAVEN_CENTRAL_USERNAME`: the token username from step 2
+   - `MAVEN_CENTRAL_PASSWORD`: the token password from step 2
+   - `SIGNING_KEY`: the whole content of `signing-key.asc`, including the `-----BEGIN PGP PRIVATE KEY BLOCK-----` lines
+   - `SIGNING_KEY_PASSWORD`: the key passphrase (leave it out if the key has none)
+5. Delete `signing-key.asc` from disk, and keep a backup of the key somewhere safe.
+
+### Kotlin: cutting a release
+
+1. Bump `VERSION_NAME` in `kotlin/gradle.properties` and `VERSION` in `Base32Key.kt` (a test checks they match), with a line in `kotlin/CHANGELOG.md`. Merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `kotlin`.
+3. Approve the **kotlin-publish** job on the run page. The workflow has already tested the code and tagged `kotlin/vX.Y.Z`; the job signs the jar, sources and javadoc jars and uploads and releases them on Maven Central. A version that is already on Maven Central is skipped.
+4. The version shows on [central.sonatype.com](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key) right away and is downloadable within about 30 minutes. Maven Central releases are permanent: a version cannot be replaced or deleted, only followed by a new one. If the upload fails validation, the deployment is listed under _Publishing → Deployments_ on the portal with the reason; drop it there and run the workflow again.
 
 ## Swift package
 

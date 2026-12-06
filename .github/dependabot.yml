@@ -35,6 +35,14 @@ updates:
     groups:
       dart:
         patterns: ['*']
+  # Gradle plugins and the wrapper of the Kotlin port.
+  - package-ecosystem: gradle
+    directory: /kotlin
+    schedule:
+      interval: weekly
+    groups:
+      kotlin-build:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

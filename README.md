@@ -15,6 +15,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
 [![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.ducminhquan/base32-key.svg)](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -353,6 +354,10 @@ For Swift (5.9+, iOS, macOS and Linux), add `https://github.com/ducminhquan/base
 The [dart](dart/) folder holds a pure Dart port with the same library features (no CLI), for Dart 3 and Flutter on every platform including the web:
 
     dart pub add base32_key                             # or: flutter pub add base32_key
+
+The [kotlin](kotlin/) folder holds a Kotlin/JVM port with the same library features (no CLI), usable from Kotlin, Java 8+ and Android:
+
+    implementation("io.github.ducminhquan:base32-key:1.0.0")  // Gradle
 
 ## Specification
 

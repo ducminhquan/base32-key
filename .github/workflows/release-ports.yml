@@ -1,4 +1,4 @@
-# Releases the Python, Go, Rust and Dart ports.
+# Releases the Python, Go, Rust, Dart and Kotlin ports.
 #
 # Actions -> Release ports -> Run workflow on master, then pick a target.
 #
@@ -20,6 +20,11 @@
 #   tests, tags dart/vX.Y.Z and starts publish-dart.yml on that tag, which
 #   uploads to pub.dev with automated publishing (OIDC, no token) after
 #   approval in the "pub.dev" environment.
+# - Kotlin: the version comes from VERSION_NAME in kotlin/gradle.properties.
+#   The workflow runs the tests, tags kotlin/vX.Y.Z, then signs the jar,
+#   sources and javadoc with GPG and uploads them to Maven Central (Central
+#   Portal). The upload job uses the "maven-central" environment, which holds
+#   the secrets and should have you as a required reviewer.
 #
 # See .github/RELEASING.md.
 
@@ -33,7 +38,7 @@ on:
         required: true
         default: all
         type: choice
-        options: [all, python, go, rust, dart]
+        options: [all, python, go, rust, dart, kotlin]
 
 permissions:
   contents: read
@@ -362,4 +367,113 @@ jobs:
             echo "Started **Publish Dart package** on \`$TAG\`. Approve the upload in the pub.dev environment on that run."
             echo
             echo "https://pub.dev/packages/base32_key/versions/$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  kotlin-build:
+    if: inputs.target == 'all' || inputs.target == 'kotlin'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the kotlin/v* tag
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      live: ${{ steps.version.outputs.live }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Read the version
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Run the workflow on master (got $GITHUB_REF)"
+            exit 1
+          fi
+          VERSION="$(sed -n 's/^VERSION_NAME=//p' kotlin/gradle.properties)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read VERSION_NAME from kotlin/gradle.properties"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/io/github/ducminhquan/base32-key/$VERSION/base32-key-$VERSION.pom")"
+          if [ "$STATUS" = "200" ]; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::io.github.ducminhquan:base32-key:$VERSION is already on Maven Central, skipping the upload"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test and build the jars
+        working-directory: kotlin
+        run: ./gradlew test publishToMavenLocal --console=plain
+
+      - name: Tag kotlin/v${{ steps.version.outputs.version }}
+        env:
+          TAG: kotlin/v${{ steps.version.outputs.version }}
+          LIVE: ${{ steps.version.outputs.live }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              if [ "$LIVE" = "true" ]; then
+                echo "Tag $TAG exists and the version is live; nothing to do"
+                exit 0
+              fi
+              echo "::error::Tag $TAG already exists on another commit. Bump VERSION_NAME in kotlin/gradle.properties first."
+              exit 1
+            fi
+            echo "Tag $TAG already points at master"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "chore(release): $TAG"
+          git push origin "refs/tags/$TAG"
+
+  kotlin-publish:
+    needs: kotlin-build
+    if: needs.kotlin-build.outputs.live == 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: maven-central
+      url: https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key/${{ needs.kotlin-build.outputs.version }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Sign and upload to Maven Central
+        working-directory: kotlin
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ORG_GRADLE_PROJECT_mavenCentralUsername ORG_GRADLE_PROJECT_mavenCentralPassword ORG_GRADLE_PROJECT_signingInMemoryKey; do
+            if [ -z "${!name}" ]; then
+              echo "::error::A secret of the maven-central environment is missing ($name). See .github/RELEASING.md."
+              exit 1
+            fi
+          done
+          ./gradlew publishAndReleaseToMavenCentral --console=plain --no-configuration-cache
+          {
+            echo "### Kotlin io.github.ducminhquan:base32-key:${{ needs.kotlin-build.outputs.version }}"
+            echo
+            echo "Uploaded to Maven Central. It is searchable within about 30 minutes:"
+            echo "https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key"
           } >> "$GITHUB_STEP_SUMMARY"

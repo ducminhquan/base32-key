@@ -18,3 +18,7 @@ rust/target/
 .build/
 .swiftpm/
 Package.resolved
+# Kotlin
+kotlin/build/
+kotlin/.gradle/
+kotlin/.kotlin/
