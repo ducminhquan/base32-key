@@ -80,3 +80,9 @@ Later releases get a 30-minute token from [rust-lang/crates-io-auth-action](http
 5. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+
+## Swift package
+
+The Swift package in `swift/` has no release step of its own. Its manifest, `Package.swift`, is at the repository root, and Swift Package Manager reads versions from the npm release tags (`vX.Y.Z`), so every npm release is also a Swift release from the same commit. It ignores the `python/`, `go/` and `rust/` tags. Releases before 3.3.0 have no `Package.swift`.
+
+Swift changes therefore ship with the next npm release. Use `feat`/`fix` commit messages for them as usual, so `npm run bump` picks the right version. A Swift-only fix still needs an npm version bump to reach Swift users.
