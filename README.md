@@ -16,6 +16,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
 [![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.ducminhquan/base32-key.svg)](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key)
+[![NuGet](https://img.shields.io/nuget/v/Base32Key.svg)](https://www.nuget.org/packages/Base32Key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -358,6 +359,11 @@ The [dart](dart/) folder holds a pure Dart port with the same library features (
 The [kotlin](kotlin/) folder holds a Kotlin/JVM port with the same library features (no CLI), usable from Kotlin, Java 8+ and Android:
 
     implementation("io.github.ducminhquan:base32-key:1.0.0")  // Gradle
+
+The [dotnet](dotnet/) folder holds a C# port with the same features, for .NET Standard 2.0 and .NET 10, and a `base32-key` dotnet tool:
+
+    dotnet add package Base32Key                        # .NET Standard 2.0+, .NET 10
+    dotnet tool install -g Base32Key.Tool               # the CLI
 
 ## Specification
 

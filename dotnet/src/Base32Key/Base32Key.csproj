@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+    <RootNamespace>Base32Key</RootNamespace>
+    <PackageId>Base32Key</PackageId>
+    <Description>Human-friendly Base32 keys with a check digit per group, such as 222ET-3ZZGN: product keys, vouchers, activation codes and order numbers. Per-group errors, typo suggestions, HMAC-signed keys and key templates. A port of the base32-key npm package; keys are interchangeable.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <!-- These suggest APIs that netstandard2.0 lacks. -->
+    <NoWarn>$(NoWarn);CA1510;CA1846;CA2249;CA1865;CA1866;CA1847</NoWarn>
+    <IsTrimmable Condition="'$(TargetFramework)' == 'net10.0'">true</IsTrimmable>
+    <IsAotCompatible Condition="'$(TargetFramework)' == 'net10.0'">true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Base32Key.Tests" />
+  </ItemGroup>
+</Project>

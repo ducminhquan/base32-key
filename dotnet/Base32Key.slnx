@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Base32Key.Tool/Base32Key.Tool.csproj" />
+    <Project Path="src/Base32Key/Base32Key.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Base32Key.Tests/Base32Key.Tests.csproj" />
+  </Folder>
+</Solution>

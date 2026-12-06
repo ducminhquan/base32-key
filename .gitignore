@@ -22,3 +22,7 @@ Package.resolved
 kotlin/build/
 kotlin/.gradle/
 kotlin/.kotlin/
+# .NET
+dotnet/**/bin/
+dotnet/**/obj/
+dotnet/**/TestResults/

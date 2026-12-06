@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RollForward>Major</RollForward>
+    <RootNamespace>Base32Key.Tool</RootNamespace>
+    <AssemblyName>base32-key</AssemblyName>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>base32-key</ToolCommandName>
+    <PackageId>Base32Key.Tool</PackageId>
+    <Description>Command line tool for Base32Key: encode, decode, validate and generate human-friendly Base32 keys, and sign or verify vouchers and other key templates. Install with: dotnet tool install -g Base32Key.Tool</Description>
+    <IsPackable>true</IsPackable>
+    <NoWarn>$(NoWarn);CA1303;CA1515;CA1870</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Base32Key/Base32Key.csproj" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Base32Key.Tests" />
+  </ItemGroup>
+</Project>
