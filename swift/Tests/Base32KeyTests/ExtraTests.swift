@@ -134,7 +134,8 @@ final class ExtraTests: XCTestCase {
             let flags = UInt8.random(in: 0...255, using: &rng)
             let o = KeyOptions(grouped: flags & 1 != 0, checked: flags & 2 != 0, letterCase: flags & 4 != 0 ? .lower : .upper, normalize: flags & 8 != 0)
             let key = try Base32Key.fromBytes(data, options: o)
-            var want = String(data.map { String(format: "%02x", $0) }.joined().drop { $0 == "0" })
+            let hex: String = data.map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }.joined()
+            var want = String(hex.drop { $0 == "0" })
             if want.isEmpty { want = "0" }
             XCTAssertEqual(try Base32Key.toHex(key, options: o), want)
             XCTAssertTrue(Base32Key.validate(key, options: o).valid)
