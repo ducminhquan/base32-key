@@ -20,6 +20,13 @@ updates:
     groups:
       python-tools:
         patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /rust
+    schedule:
+      interval: weekly
+    groups:
+      rust-dependencies:
+        patterns: ['*']
   # Dart port: dev dependencies (the library only depends on package:crypto).
   - package-ecosystem: pub
     directory: /dart

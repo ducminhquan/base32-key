@@ -1,4 +1,4 @@
-# Releases the Python and Go ports.
+# Releases the Python, Go, Rust and Dart ports.
 #
 # Actions -> Release ports -> Run workflow on master, then pick a target.
 #
@@ -10,6 +10,12 @@
 # - Go: the version comes from go/version.go. The workflow runs the tests,
 #   tags go/vX.Y.Z (the tag format Go needs for a module in a subfolder) and
 #   asks the Go module proxy to fetch it, so it shows on pkg.go.dev.
+# - Rust: the version comes from rust/Cargo.toml. The workflow runs the
+#   tests, packages the crate, tags rust/vX.Y.Z and publishes to crates.io
+#   with trusted publishing (OIDC, no token). The publish job uses the
+#   "crates-io" environment: add yourself as a required reviewer there.
+#   crates.io needs the very first version published with an API token; see
+#   .github/RELEASING.md.
 # - Dart: the version comes from dart/pubspec.yaml. The workflow runs the
 #   tests, tags dart/vX.Y.Z and starts publish-dart.yml on that tag, which
 #   uploads to pub.dev with automated publishing (OIDC, no token) after
@@ -25,9 +31,9 @@ on:
       target:
         description: 'What to release'
         required: true
-        default: both
+        default: all
         type: choice
-        options: [both, python, go, dart]
+        options: [all, python, go, rust, dart]
 
 permissions:
   contents: read
@@ -38,7 +44,7 @@ concurrency:
 
 jobs:
   python-build:
-    if: inputs.target == 'both' || inputs.target == 'python'
+    if: inputs.target == 'all' || inputs.target == 'python'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the python/v* tag
@@ -129,7 +135,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   go:
-    if: inputs.target == 'both' || inputs.target == 'go'
+    if: inputs.target == 'all' || inputs.target == 'go'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the go/v* tag
@@ -183,8 +189,117 @@ jobs:
             echo "https://pkg.go.dev/github.com/ducminhquan/base32-key/go@v$VERSION"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  rust-build:
+    if: inputs.target == 'all' || inputs.target == 'rust'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the rust/v* tag
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      live: ${{ steps.version.outputs.live }}
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Read the version
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Run the workflow on master (got $GITHUB_REF)"
+            exit 1
+          fi
+          VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' rust/Cargo.toml | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read the version from rust/Cargo.toml"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          STATUS="$(curl -s -o /dev/null -w '%{http_code}' -A 'base32-key release workflow (github.com/ducminhquan/base32-key)' "https://crates.io/api/v1/crates/base32-key/$VERSION")"
+          if [ "$STATUS" = "200" ]; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::base32-key $VERSION is already on crates.io, skipping the upload"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test and package
+        working-directory: rust
+        run: |
+          cargo test --locked --all-features
+          cargo package --locked
+
+      - name: Tag rust/v${{ steps.version.outputs.version }}
+        env:
+          TAG: rust/v${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              if [ "${{ steps.version.outputs.live }}" = "true" ]; then
+                echo "Tag $TAG exists and the version is live; nothing to do"
+                exit 0
+              fi
+              echo "::error::Tag $TAG already exists on another commit. Bump rust/Cargo.toml first."
+              exit 1
+            fi
+            echo "Tag $TAG already points at master"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "chore(release): $TAG"
+          git push origin "refs/tags/$TAG"
+
+  rust-publish:
+    needs: rust-build
+    if: needs.rust-build.outputs.live == 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: crates-io
+      url: https://crates.io/crates/base32-key/${{ needs.rust-build.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write # crates.io trusted publishing
+    env:
+      CARGO_TERM_COLOR: always
+      # Only for the very first version: crates.io accepts trusted
+      # publishing once the crate exists. Delete the secret afterwards.
+      FIRST_PUBLISH_TOKEN: ${{ secrets.CRATES_IO_FIRST_PUBLISH_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: rust/v${{ needs.rust-build.outputs.version }}
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Get a short-lived crates.io token (trusted publishing)
+        id: auth
+        if: env.FIRST_PUBLISH_TOKEN == ''
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish
+        working-directory: rust
+        run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || env.FIRST_PUBLISH_TOKEN }}
+      - name: Summary
+        env:
+          VERSION: ${{ needs.rust-build.outputs.version }}
+        run: |
+          {
+            echo "### Rust crate rust/v$VERSION"
+            echo
+            echo "\`cargo add base32-key@$VERSION\`"
+            echo
+            echo "https://crates.io/crates/base32-key/$VERSION and https://docs.rs/base32-key/$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   dart:
-    if: inputs.target == 'dart'
+    if: inputs.target == 'all' || inputs.target == 'dart'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the dart/v* tag

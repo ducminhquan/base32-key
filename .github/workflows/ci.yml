@@ -88,6 +88,46 @@ jobs:
           go test -run='^$' -fuzz=FuzzBytesRoundTrip -fuzztime=20s .
           go test -run='^$' -fuzz=FuzzDecode -fuzztime=40s .
 
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version Cargo.toml allows (rust-version), and the latest release.
+        rust: ['1.85', 'stable']
+    defaults:
+      run:
+        working-directory: rust
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Rust ${{ matrix.rust }}
+        run: |
+          rustup toolchain install ${{ matrix.rust }} --profile minimal --component clippy,rustfmt
+          rustup default ${{ matrix.rust }}
+      - run: cargo fmt --check
+        if: matrix.rust == 'stable'
+      - run: cargo clippy --locked --all-features --all-targets
+        if: matrix.rust == 'stable'
+      - run: cargo test --locked --all-features
+      - name: Test without optional features
+        run: cargo test --locked --lib --tests
+      - name: Property tests with more cases
+        if: matrix.rust == 'stable'
+        run: cargo test --locked --all-features --release --test properties
+        env:
+          PROPTEST_CASES: '20000'
+      - name: Docs
+        if: matrix.rust == 'stable'
+        run: cargo doc --locked --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Package
+        if: matrix.rust == 'stable'
+        run: cargo package --locked
+
   dart:
     runs-on: ubuntu-latest
     strategy:

@@ -11,6 +11,9 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
+[![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
+[![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
 [![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
@@ -297,7 +300,7 @@ await order.sign({ order: 12345 }, secret); // => 'DH-TPV5H-CLKPF-GL6QP'
 await order.sign({ order: 12346 }, secret); // => 'DH-EB997-R7FAX-ATT27'
 ```
 
-- Field types: `uint` (`bits` 1 to 48, optional `unit` such as 1000 for amounts in dong), `date` (`'YYYY-MM-DD'`, 16 bits by default, up to 2199), `enum` (a list of strings) and `bool`. The definition is plain JSON, and the Python and Go ports read the same definition and make the same keys.
+- Field types: `uint` (`bits` 1 to 48, optional `unit` such as 1000 for amounts in dong), `date` (`'YYYY-MM-DD'`, 16 bits by default, up to 2199), `enum` (a list of strings) and `bool`. The definition is plain JSON, and the Python, Go and Swift ports read the same definition and make the same keys.
 - `id` (0 to 255) tells kinds of keys and versions apart. `verifyKeyTemplates([v1, v2], key, secret)` finds the template of a key.
 - `presets.voucher()` (6 groups), `presets.activation()` (6 groups) and `presets.member()` (5 groups) are ready-made definitions with ids 1 to 3. Pass overrides such as `{ prefix: 'LC', encrypt: true }`.
 - Each key grows by one group for every 20 bits of fields and tag. `tagBytes` (default 5, 40 bits) sets how hard keys are to forge.
@@ -339,10 +342,13 @@ import vectors from 'base32-key/test-vectors.json' with { type: 'json' };
 
 ### Other languages
 
-The [python](python/) and [go](go/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, key templates, and a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
+The [python](python/), [go](go/), [swift](swift/) and [rust](rust/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, and key templates. The Python, Go and Rust ports also have a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
 
     pip install base32-key                              # Python 3.9+
     go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
+    cargo add base32-key                                # Rust 1.85+
+
+For Swift (5.9+, iOS, macOS and Linux), add `https://github.com/ducminhquan/base32-key` with Swift Package Manager, version 3.3.0 or later. The Swift package uses the same version tags as the npm package.
 
 The [dart](dart/) folder holds a pure Dart port with the same library features (no CLI), for Dart 3 and Flutter on every platform including the web:
 

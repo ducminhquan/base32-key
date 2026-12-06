@@ -43,7 +43,7 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 
 ## Python and Go ports
 
-[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/` and `go/`. Their versions are separate from the npm package.
+[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/` and `rust/`. Their versions are separate from the npm package.
 
 ### One-time setup on PyPI
 
@@ -59,6 +59,18 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 
 Go needs no setup: a Go module is published by pushing a tag, and the Go module proxy picks it up.
 
+### One-time setup on crates.io
+
+crates.io only allows trusted publishing for a crate that already exists, so the first version (`base32-key` 1.0.0) is published with an API token, once:
+
+1. Sign in to [crates.io](https://crates.io) with GitHub and verify your email address under _Account Settings_ (crates.io refuses uploads without it).
+2. Open [API Tokens](https://crates.io/settings/tokens) → **New Token**: name `base32-key first publish`, expiration 7 days, scopes **publish-new** and **publish-update**, crate `base32-key`. Copy the token.
+3. In GitHub, _Settings → Environments → New environment_ `crates-io`. Tick **Required reviewers** and add yourself, and set **Deployment branches and tags** to `master` (the workflow runs from `master`). Under **Environment secrets** add `CRATES_IO_FIRST_PUBLISH_TOKEN` with the token.
+4. Run the release (below) with target `rust` and approve the **rust-publish** job.
+5. Once 1.0.0 is on crates.io: open the [crate settings](https://crates.io/crates/base32-key/settings) → **Trusted Publishing** → **Add**, GitHub, owner `ducminhquan`, repository `base32-key`, workflow `release-ports.yml`, environment `crates-io`. Then delete the `CRATES_IO_FIRST_PUBLISH_TOKEN` secret and revoke the token on crates.io. Optionally tick _Require trusted publishing_ in the crate settings so tokens can no longer publish.
+
+Later releases get a 30-minute token from [rust-lang/crates-io-auth-action](https://github.com/rust-lang/crates-io-auth-action), and nothing is stored in GitHub.
+
 ### One-time setup on pub.dev (Dart)
 
 pub.dev only automates publishing for a package that already exists, so the first version is uploaded by hand.
@@ -73,11 +85,17 @@ pub.dev only automates publishing for a package that already exists, so the firs
 
 ### Cutting a release
 
-1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), and/or `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`), and/or `version` in `dart/pubspec.yaml` and `packageVersion` in `dart/lib/src/version.dart` (with a line in `dart/CHANGELOG.md`). Merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `both` (Python and Go), `python`, `go` or `dart`.
+1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`), `version` in `rust/Cargo.toml` (with a line in `rust/CHANGELOG.md`; run `cargo check` so `rust/Cargo.lock` follows) and/or `version` in `dart/pubspec.yaml` and `packageVersion` in `dart/lib/src/version.dart` (with a line in `dart/CHANGELOG.md`). Merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `all`, `python`, `go`, `rust` or `dart`.
 3. Python: if the `pypi` environment has required reviewers, approve the **python-publish** job on the run page. The workflow tags `python/vX.Y.Z` and uploads to PyPI with attestations. A version that is already on PyPI is skipped.
-4. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
-
-5. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
+4. Rust: approve the **rust-publish** job of the `crates-io` environment. The workflow tags `rust/vX.Y.Z` and publishes to crates.io; docs.rs builds the documentation a few minutes later. A version that is already on crates.io is skipped. A published version cannot be replaced, only yanked.
+5. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
+6. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+
+## Swift package
+
+The Swift package in `swift/` has no release step of its own. Its manifest, `Package.swift`, is at the repository root, and Swift Package Manager reads versions from the npm release tags (`vX.Y.Z`), so every npm release is also a Swift release from the same commit. It ignores the `python/`, `go/`, `rust/` and `dart/` tags. Releases before 3.3.0 have no `Package.swift`.
+
+Swift changes therefore ship with the next npm release. Use `feat`/`fix` commit messages for them as usual, so `npm run bump` picks the right version. A Swift-only fix still needs an npm version bump to reach Swift users.
