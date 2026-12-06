@@ -14,6 +14,8 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
 [![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fducminhquan%2Fbase32-key%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/ducminhquan/base32-key)
+[![Swift platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fducminhquan%2Fbase32-key%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/ducminhquan/base32-key)
 [![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.ducminhquan/base32-key.svg)](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key)
 [![NuGet](https://img.shields.io/nuget/v/Base32Key.svg)](https://www.nuget.org/packages/Base32Key)

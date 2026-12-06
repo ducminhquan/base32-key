@@ -1,5 +1,8 @@
 # base32-key for Swift
 
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fducminhquan%2Fbase32-key%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/ducminhquan/base32-key)
+[![Swift platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fducminhquan%2Fbase32-key%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/ducminhquan/base32-key)
+
 A native Swift port of [base32-key](https://github.com/ducminhquan/base32-key): the same alphabets, the same check digit per group and the same keys. It is tested against the shared [test-vectors.json](https://github.com/ducminhquan/base32-key/blob/master/test-vectors.json), so keys made in JavaScript, Python or Go decode here and the other way round.
 
 Add the package with Swift Package Manager. The manifest is at the root of the repository, and Swift versions use the same tags as the npm package (3.3.0 and later):
@@ -13,7 +16,7 @@ targets: [
 ]
 ```
 
-In Xcode: _File → Add Package Dependencies…_ and enter `https://github.com/ducminhquan/base32-key`.
+In Xcode: _File → Add Package Dependencies…_ and enter `https://github.com/ducminhquan/base32-key`. The package page and its documentation are on the [Swift Package Index](https://swiftpackageindex.com/ducminhquan/base32-key).
 
 Swift 5.9 or later on macOS 10.15, iOS 13, tvOS 13, watchOS 6, visionOS 1 and Linux. HMAC-SHA256 comes from CryptoKit on Apple platforms and from [swift-crypto](https://github.com/apple/swift-crypto) on Linux, so Apple apps get no extra dependency.
 
