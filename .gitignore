@@ -13,6 +13,7 @@ python/dist/
 python/build/
 .hypothesis/
 
+rust/target/
 # Swift
 .build/
 .swiftpm/

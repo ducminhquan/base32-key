@@ -11,6 +11,8 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
+[![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
@@ -339,10 +341,11 @@ import vectors from 'base32-key/test-vectors.json' with { type: 'json' };
 
 ### Other languages
 
-The [python](python/), [go](go/) and [swift](swift/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, and key templates. The Python and Go ports also have a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
+The [python](python/), [go](go/), [swift](swift/) and [rust](rust/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, and key templates. The Python, Go and Rust ports also have a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
 
     pip install base32-key                              # Python 3.9+
     go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
+    cargo add base32-key                                # Rust 1.85+
 
 For Swift (5.9+, iOS, macOS and Linux), add `https://github.com/ducminhquan/base32-key` with Swift Package Manager, version 3.3.0 or later. The Swift package uses the same version tags as the npm package.
 

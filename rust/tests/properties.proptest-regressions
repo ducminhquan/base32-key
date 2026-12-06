@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 3a5ac2797e510569da633bcefa6b1d04bee28f03b435b1eda4fadf9849b77870 # shrinks to (o, groups) = (Options { grouped: true, checked: false, case: Upper, prefix: None, normalize: false, groups: None }, Some(2)), key = "a", normalize = false, auto = false
