@@ -4,5 +4,3 @@ docs
 _site
 package-lock.json
 CHANGELOG.md
-# Written by NuGet restore
-dotnet/**/packages.lock.json

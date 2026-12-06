@@ -234,7 +234,7 @@ jobs:
       - name: Test and pack
         working-directory: dotnet
         run: |
-          dotnet restore --locked-mode
+          dotnet restore
           dotnet build --no-restore -c Release
           dotnet test --no-build -c Release --solution Base32Key.slnx
           dotnet pack --no-build -c Release -o artifacts
