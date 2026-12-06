@@ -3,7 +3,7 @@ description: >-
   Human-friendly Base32 keys with a check digit per group: product keys,
   vouchers and codes people type. Signed keys and key templates. Pure Dart,
   works in Flutter on every platform including the web.
-version: 3.2.0
+version: 3.3.0
 homepage: https://github.com/ducminhquan/base32-key
 repository: https://github.com/ducminhquan/base32-key/tree/master/dart
 issue_tracker: https://github.com/ducminhquan/base32-key/issues

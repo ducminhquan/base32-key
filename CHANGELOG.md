@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [3.3.0](https://github.com/ducminhquan/base32-key/compare/v3.2.0...v3.3.0) (2026-12-06)
+
+### Features
+
+* **dart:** add a Dart and Flutter port with pub.dev publishing ([#37](https://github.com/ducminhquan/base32-key/issues/37)) ([8b04b96](https://github.com/ducminhquan/base32-key/commit/8b04b9698eaf1d7430af9eb433fd94613bf2f83d))
+* **dotnet:** add a .NET port with NuGet publishing ([#40](https://github.com/ducminhquan/base32-key/issues/40)) ([d0cfdd8](https://github.com/ducminhquan/base32-key/commit/d0cfdd8e3ffcb04e480f4d8c4b0b0213274851dc))
+* **kotlin:** add a Kotlin/JVM port with Maven Central release ([#38](https://github.com/ducminhquan/base32-key/issues/38)) ([0d995a1](https://github.com/ducminhquan/base32-key/commit/0d995a177edcf0f2ebcfc4e63e508e4105cbdae6))
+* **release:** one version number for npm and every port ([#43](https://github.com/ducminhquan/base32-key/issues/43)) ([28f9ed2](https://github.com/ducminhquan/base32-key/commit/28f9ed21e416b2b6e989309e94d45ce509c84200))
+* **rust:** add a Rust port with feature parity and crates.io release ([#36](https://github.com/ducminhquan/base32-key/issues/36)) ([5a5740e](https://github.com/ducminhquan/base32-key/commit/5a5740e365aeb412d1258a8519b677591f625afb))
+* **swift:** add a native Swift package ([#39](https://github.com/ducminhquan/base32-key/issues/39)) ([4fb70e4](https://github.com/ducminhquan/base32-key/commit/4fb70e42bc7e674669bf8d539256782104e8e4ea))
+
 ## [3.2.0](https://github.com/ducminhquan/base32-key/compare/v3.1.0...v3.2.0) (2026-11-24)
 
 ### Features

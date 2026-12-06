@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.3.0 (2026-12-06)
 
 - Version jumps from v1.3.0 to v3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere.
 - **The module path is now `github.com/ducminhquan/base32-key/go/v3`** (Go requires the major version in the path from v2 on). Change your imports once:
