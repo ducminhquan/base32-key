@@ -12,6 +12,14 @@ updates:
       # typescript-eslint, tsup's declaration build or typedoc.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+  # Hash-pinned tools for the Python CI and release jobs (pip-compile files).
+  - package-ecosystem: pip
+    directory: /python/requirements
+    schedule:
+      interval: weekly
+    groups:
+      python-tools:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
