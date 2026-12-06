@@ -1,0 +1,30 @@
+# Publishes the Dart package in dart/ to pub.dev with automated publishing
+# (GitHub OIDC, no token). pub.dev only accepts a run that targets a
+# dart/vX.Y.Z tag, and the publish job waits for approval in the "pub.dev"
+# environment.
+#
+# Start it with Actions -> Release ports -> target "dart", which tags
+# dart/vX.Y.Z from dart/pubspec.yaml and dispatches this workflow on the tag
+# (a tag pushed by GITHUB_TOKEN does not start workflows by itself). Pushing
+# a dart/v* tag by hand also starts it. See .github/RELEASING.md.
+
+name: Publish Dart package
+
+on:
+  push:
+    tags: ['dart/v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/dart/v')
+    permissions:
+      id-token: write # pub.dev automated publishing (OIDC)
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+    with:
+      environment: pub.dev
+      working-directory: dart
+      use-flutter: false

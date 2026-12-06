@@ -27,6 +27,14 @@ updates:
     groups:
       rust-dependencies:
         patterns: ['*']
+  # Dart port: dev dependencies (the library only depends on package:crypto).
+  - package-ecosystem: pub
+    directory: /dart
+    schedule:
+      interval: weekly
+    groups:
+      dart:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

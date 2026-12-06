@@ -1,4 +1,4 @@
-# Releases the Python, Go and Rust ports.
+# Releases the Python, Go, Rust and Dart ports.
 #
 # Actions -> Release ports -> Run workflow on master, then pick a target.
 #
@@ -16,6 +16,10 @@
 #   "crates-io" environment: add yourself as a required reviewer there.
 #   crates.io needs the very first version published with an API token; see
 #   .github/RELEASING.md.
+# - Dart: the version comes from dart/pubspec.yaml. The workflow runs the
+#   tests, tags dart/vX.Y.Z and starts publish-dart.yml on that tag, which
+#   uploads to pub.dev with automated publishing (OIDC, no token) after
+#   approval in the "pub.dev" environment.
 #
 # See .github/RELEASING.md.
 
@@ -29,7 +33,7 @@ on:
         required: true
         default: all
         type: choice
-        options: [all, python, go, rust]
+        options: [all, python, go, rust, dart]
 
 permissions:
   contents: read
@@ -292,4 +296,70 @@ jobs:
             echo "\`cargo add base32-key@$VERSION\`"
             echo
             echo "https://crates.io/crates/base32-key/$VERSION and https://docs.rs/base32-key/$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dart:
+    if: inputs.target == 'all' || inputs.target == 'dart'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the dart/v* tag
+      actions: write # start publish-dart.yml on the tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - name: Test
+        working-directory: dart
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+          dart pub publish --dry-run
+
+      - name: Tag and start the pub.dev upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Run the workflow on master (got $GITHUB_REF)"
+            exit 1
+          fi
+          VERSION="$(sed -n 's/^version: //p' dart/pubspec.yaml)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read the version from dart/pubspec.yaml"
+            exit 1
+          fi
+          if ! grep -qx "const String packageVersion = '$VERSION';" dart/lib/src/version.dart; then
+            echo "::error::dart/lib/src/version.dart does not match $VERSION"
+            exit 1
+          fi
+          STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/base32_key/versions/$VERSION")"
+          if [ "$STATUS" = "200" ]; then
+            echo "::notice::base32_key $VERSION is already on pub.dev, nothing to do"
+            exit 0
+          fi
+          TAG="dart/v$VERSION"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Tag $TAG already exists on another commit. Bump dart/pubspec.yaml first."
+              exit 1
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "chore(release): $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          gh workflow run publish-dart.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          {
+            echo "### Dart package $TAG"
+            echo
+            echo "Started **Publish Dart package** on \`$TAG\`. Approve the upload in the pub.dev environment on that run."
+            echo
+            echo "https://pub.dev/packages/base32_key/versions/$VERSION"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -127,3 +127,38 @@ jobs:
       - name: Package
         if: matrix.rust == 'stable'
         run: cargo package --locked
+
+  dart:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest SDK pubspec.yaml allows, and the latest release.
+        sdk: ['3.0.0', 'stable']
+    defaults:
+      run:
+        working-directory: dart
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: ${{ matrix.sdk }}
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+        if: matrix.sdk == 'stable'
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - name: Test on the web (dart2js and dart2wasm in Chrome)
+        if: matrix.sdk == 'stable'
+        run: |
+          dart test -p chrome
+          dart test -p chrome -c dart2wasm
+      - name: Check the package
+        if: matrix.sdk == 'stable'
+        run: |
+          VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
+          grep -qx "const String packageVersion = '$VERSION';" lib/src/version.dart || {
+            echo "::error::lib/src/version.dart does not match version $VERSION in pubspec.yaml"
+            exit 1
+          }
+          dart pub publish --dry-run

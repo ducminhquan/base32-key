@@ -14,6 +14,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
 [![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
+[![pub package](https://img.shields.io/pub/v/base32_key.svg)](https://pub.dev/packages/base32_key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -348,6 +349,10 @@ The [python](python/), [go](go/), [swift](swift/) and [rust](rust/) folders hold
     cargo add base32-key                                # Rust 1.85+
 
 For Swift (5.9+, iOS, macOS and Linux), add `https://github.com/ducminhquan/base32-key` with Swift Package Manager, version 3.3.0 or later. The Swift package uses the same version tags as the npm package.
+
+The [dart](dart/) folder holds a pure Dart port with the same library features (no CLI), for Dart 3 and Flutter on every platform including the web:
+
+    dart pub add base32_key                             # or: flutter pub add base32_key
 
 ## Specification
 
