@@ -21,9 +21,9 @@ serde = ["dep:serde"]
 cli = ["serde", "dep:serde_json"]
 
 [dependencies]
-getrandom = "0.3"
-hmac = "0.12"
-sha2 = "0.10"
+getrandom = "0.4"
+hmac = "0.13"
+sha2 = "0.11"
 subtle = "2.6"
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", features = ["preserve_order"], optional = true }
