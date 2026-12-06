@@ -1,5 +1,7 @@
 # Releases the package: tags the version, runs the tests, stages it on npm
-# (npm stage publish) and creates a GitHub release.
+# (npm stage publish) and creates a GitHub release. Then it starts
+# release-ports.yml for the same tag, which publishes every port (Python, Go,
+# Rust, Dart, Kotlin, .NET) at the same version; Swift reads the vX.Y.Z tag.
 #
 # Two ways to start a release:
 #   1. Actions -> Release -> Run workflow on master. The version is read from
@@ -23,6 +25,11 @@ on:
         description: 'Leave empty to release the package.json version of the selected branch. Or give an existing tag (e.g. v1.0.9) to stage it again.'
         required: false
         default: ''
+      ports:
+        description: 'Also release every port at this version (Release ports workflow)'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -87,6 +94,10 @@ jobs:
           if [ "v$VERSION" != "$TAG" ]; then
             echo "::error::Tag $TAG does not match package.json version $VERSION"
             exit 1
+          fi
+          # Every port shares the npm version (tags before 3.3.0 have no check).
+          if [ -f scripts/versions.mjs ]; then
+            node scripts/versions.mjs check "$VERSION"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -188,4 +199,25 @@ jobs:
             echo
             echo "It goes live only after approval: npmjs.com, account settings, **Staged Packages**, then **Approve** (2FA),"
             echo "or \`npm stage list base32-key\` and \`npm stage approve <stage-id>\` from a maintainer's machine."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ports:
+    needs: [prepare, publish]
+    if: github.event_name == 'push' || inputs.ports
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start release-ports.yml
+    steps:
+      - name: Start Release ports for ${{ needs.prepare.outputs.tag }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh workflow run release-ports.yml --repo "$GITHUB_REPOSITORY" --ref master -f target=all -f tag="$TAG"
+          {
+            echo "### Ports"
+            echo
+            echo "Started **Release ports** for \`$TAG\` (target \`all\`). Approve each registry upload on that run:"
+            echo "https://github.com/$GITHUB_REPOSITORY/actions/workflows/release-ports.yml"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Version jumps from v1.3.0 to v3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere.
+- **The module path is now `github.com/ducminhquan/base32-key/go/v3`** (Go requires the major version in the path from v2 on). Change your imports once:
+
+  ```sh
+  go get github.com/ducminhquan/base32-key/go/v3@latest
+  ```
+
+  and replace `"github.com/ducminhquan/base32-key/go"` with `"github.com/ducminhquan/base32-key/go/v3"`. The command line tool is now `go install github.com/ducminhquan/base32-key/go/v3/cmd/base32key@latest`. No API change.
+
 ## v1.3.0 (2026-11-24)
 
 - Key templates: `NewKeyTemplate`, `ParseKeyTemplate`, `KeyTemplate.Sign` and `Verify`, `VerifyKeyTemplates`, and the `VoucherPreset`, `ActivationPreset` and `MemberPreset` definitions. Keys carry typed fields (`uint`, `date`, `enum`, `bool`), are signed with HMAC-SHA256 and can be encrypted, for example order numbers that do not reveal a count. The same keys as `base32-key/template` in the npm package.

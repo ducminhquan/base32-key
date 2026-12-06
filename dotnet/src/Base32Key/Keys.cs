@@ -33,7 +33,7 @@ namespace Base32Key
         private static readonly Regex LeadingSeparators = new Regex(@"^[\s-]+", RegexOptions.CultureInvariant);
         private static readonly Regex Separators = new Regex(@"[\s-]+", RegexOptions.CultureInvariant);
 
-        /// <summary>The version of this library, such as <c>1.0.0</c>.</summary>
+        /// <summary>The version of this library, such as <c>3.3.0</c>.</summary>
         public static string Version { get; } = ReadVersion();
 
         private static string ReadVersion()

@@ -114,7 +114,7 @@ The commands and options are the same as the npm package's CLI (`base32-key --he
 
 ## Versions
 
-The .NET packages are versioned on their own, starting at 1.0.0; see [CHANGELOG.md](https://github.com/ducminhquan/base32-key/blob/master/dotnet/CHANGELOG.md). Releases are tagged `dotnet/vX.Y.Z`.
+The .NET packages share their version with the npm package and every other port, starting at 3.3.0; see [CHANGELOG.md](https://github.com/ducminhquan/base32-key/blob/master/dotnet/CHANGELOG.md). Releases are tagged `dotnet/vX.Y.Z`.
 
 ## License
 

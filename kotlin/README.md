@@ -7,7 +7,7 @@ A Kotlin/JVM port of [base32-key](https://github.com/ducminhquan/base32-key): th
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("io.github.ducminhquan:base32-key:1.0.0")
+    implementation("io.github.ducminhquan:base32-key:3.3.0")
 }
 ```
 
@@ -16,7 +16,7 @@ dependencies {
 <dependency>
   <groupId>io.github.ducminhquan</groupId>
   <artifactId>base32-key</artifactId>
-  <version>1.0.0</version>
+  <version>3.3.0</version>
 </dependency>
 ```
 

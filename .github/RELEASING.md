@@ -1,5 +1,7 @@
 # Releasing
 
+**One version for everything.** The npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, the `version` in `package.json`. One bump updates all of them, one release publishes all of them, and CI fails if any port's version differs (`node scripts/versions.mjs check`). The files are listed in [`scripts/versions.mjs`](../scripts/versions.mjs).
+
 Releases are automated by [`.github/workflows/release.yml`](workflows/release.yml). The workflow tags the version, runs the tests on Node 22, 24 and 26, uploads the package to npm as a [staged package](https://docs.npmjs.com/staged-publishing), and creates a GitHub release whose notes come from `CHANGELOG.md`.
 
 A staged package is **not installable until a maintainer approves it** on the npm website with two-factor authentication. CI can never put a version live on its own.
@@ -24,13 +26,14 @@ Nothing needs to be configured in GitHub. The `npm` environment is created on th
 
 ## Cutting a release
 
-1. Bump the version on `master`. `npm run bump` (commit-and-tag-version) updates `package.json`, `package-lock.json` and `CHANGELOG.md` from the commit messages and commits the result. Merge that commit to `master` (directly or through a pull request).
+1. Bump the version on `master`. Run `git fetch --tags origin` first, so the bump starts from the latest tag. `npm run bump` (commit-and-tag-version, configured in `.versionrc.mjs`) picks the next version from the commit messages and writes it into `package.json`, `package-lock.json`, every port's version file, `CHANGELOG.md` and each port's `CHANGELOG.md`, then commits the result. In a port's changelog, a `## Unreleased` section becomes that version; a port without one gets a short section that links to the release notes. Merge that commit to `master` (directly or through a pull request).
 2. Start the release, either way:
-   - **From GitHub:** _Actions → Release → Run workflow_, branch `master`, leave the tag empty. The workflow creates the tag `vX.Y.Z` from `package.json` on the latest `master` commit.
+   - **From GitHub:** _Actions → Release → Run workflow_, branch `master`, leave the tag empty and keep **Also release every port** ticked. The workflow creates the tag `vX.Y.Z` from `package.json` on the latest `master` commit.
    - **From a terminal:** `npm run release` bumps, tags and pushes in one step; the tag push starts the workflow.
-3. Approve the staged version: on the npm website open your account settings, **Staged Packages**, review `base32-key`, click **Approve** and confirm with 2FA. From a terminal the same is `npm stage list base32-key` then `npm stage approve <stage-id>` (npm 11.15.0 or later). To discard it instead, use **Reject** or `npm stage reject <stage-id>`.
+3. Approve the staged npm version: on the npm website open your account settings, **Staged Packages**, review `base32-key`, click **Approve** and confirm with 2FA. From a terminal the same is `npm stage list base32-key` then `npm stage approve <stage-id>` (npm 11.15.0 or later). To discard it instead, use **Reject** or `npm stage reject <stage-id>`.
+4. When npm is staged, the Release workflow starts **Release ports** with target `all` and the same tag. It checks that every version file at that tag matches, then tests, tags (`python/vX.Y.Z`, `go/vX.Y.Z`, `rust/vX.Y.Z`, `dart/vX.Y.Z`, `kotlin/vX.Y.Z`, `dotnet/vX.Y.Z`) and publishes each port from the commit of `vX.Y.Z`. Approve each registry upload on that run (see [Approving the ports](#approving-the-ports)). Swift needs nothing: Swift Package Manager reads the `vX.Y.Z` tag.
 
-To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, `patch`, or an exact version).
+To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, `patch`, or an exact version). A change that only touches one port still bumps every package, so all of them keep the same version.
 
 ## Safety checks
 
@@ -41,9 +44,11 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 - To stage an existing tag again (for example after a rejected version or a trusted publisher fix), run the workflow and enter the tag.
 - Staged publishing needs npm 11.15.0 or later and a GitHub-hosted runner. The publish job uses Node 24 and upgrades npm if it is older.
 
-## Python, Go, Rust, Dart and Kotlin ports
+## Ports
 
-[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/`, `rust/`, `dart/` and `kotlin/`. Their versions are separate from the npm package.
+[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/`, `rust/`, `dart/`, `kotlin/` and `dotnet/` at the npm version. The Release workflow starts it for you. To run it by hand, for example to retry one port after fixing its registry setup: _Actions → Release ports → Run workflow_, branch `master`, pick the target and enter the tag (`vX.Y.Z`; empty means the `package.json` version on `master`). Each port is built and tagged from the commit of that tag, never from a newer `master`. A version that is already on its registry is skipped, and a port tag that already points at that commit is reused, so running it again is safe.
+
+Tags before `v3.3.0` cannot be used: until then the ports had their own versions (Python and Go up to 1.3.0, Rust and Dart 1.0.0) and were released separately.
 
 ### One-time setup on PyPI
 
@@ -66,7 +71,7 @@ crates.io only allows trusted publishing for a crate that already exists, so the
 1. Sign in to [crates.io](https://crates.io) with GitHub and verify your email address under _Account Settings_ (crates.io refuses uploads without it).
 2. Open [API Tokens](https://crates.io/settings/tokens) → **New Token**: name `base32-key first publish`, expiration 7 days, scopes **publish-new** and **publish-update**, crate `base32-key`. Copy the token.
 3. In GitHub, _Settings → Environments → New environment_ `crates-io`. Tick **Required reviewers** and add yourself, and set **Deployment branches and tags** to `master` (the workflow runs from `master`). Under **Environment secrets** add `CRATES_IO_FIRST_PUBLISH_TOKEN` with the token.
-4. Run the release (below) with target `rust` and approve the **rust-publish** job.
+4. Run **Release ports** with target `rust` and approve the **rust-publish** job (already done: 1.0.0 was published this way).
 5. Once 1.0.0 is on crates.io: open the [crate settings](https://crates.io/crates/base32-key/settings) → **Trusted Publishing** → **Add**, GitHub, owner `ducminhquan`, repository `base32-key`, workflow `release-ports.yml`, environment `crates-io`. Then delete the `CRATES_IO_FIRST_PUBLISH_TOKEN` secret and revoke the token on crates.io. Optionally tick _Require trusted publishing_ in the crate settings so tokens can no longer publish.
 
 Later releases get a 30-minute token from [rust-lang/crates-io-auth-action](https://github.com/rust-lang/crates-io-auth-action), and nothing is stored in GitHub.
@@ -83,16 +88,20 @@ pub.dev only automates publishing for a package that already exists, so the firs
    - Tick **Require GitHub Actions environment**, environment `pub.dev`.
 3. In GitHub, _Settings → Environments → New environment_ `pub.dev`, tick **Required reviewers** and add yourself, so every upload waits for your approval. You may also limit **Deployment branches and tags** to tags matching `dart/v*`.
 
-### Cutting a release
+### Approving the ports
 
-1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`), `version` in `rust/Cargo.toml` (with a line in `rust/CHANGELOG.md`; run `cargo check` so `rust/Cargo.lock` follows) and/or `version` in `dart/pubspec.yaml` and `packageVersion` in `dart/lib/src/version.dart` (with a line in `dart/CHANGELOG.md`). Merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `all`, `python`, `go`, `rust` or `dart`.
-3. Python: if the `pypi` environment has required reviewers, approve the **python-publish** job on the run page. The workflow tags `python/vX.Y.Z` and uploads to PyPI with attestations. A version that is already on PyPI is skipped.
-4. Rust: approve the **rust-publish** job of the `crates-io` environment. The workflow tags `rust/vX.Y.Z` and publishes to crates.io; docs.rs builds the documentation a few minutes later. A version that is already on crates.io is skipped. A published version cannot be replaced, only yanked.
-5. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
-6. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
+Every upload job waits in its GitHub environment until you approve it on the **Release ports** run page:
 
-The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+- **python-publish** (`pypi`): uploads to PyPI with attestations.
+- **rust-publish** (`crates-io`): publishes to crates.io; docs.rs builds the documentation a few minutes later. A published version cannot be replaced, only yanked.
+- **Publish to pub.dev** (`pub.dev`): the dart job tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag; approve it on that run. Pushing a `dart/v*` tag by hand also starts the upload.
+- **kotlin-publish** (`maven-central`): signs and uploads to Maven Central (details below).
+- **dotnet-publish** (`nuget`): pushes Base32Key and Base32Key.Tool to nuget.org.
+- Go needs no approval: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it, and it shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go/v3) within a few minutes.
+
+A port whose registry is not set up yet (no trusted publisher or secrets) fails only its own upload job; reject it, finish the setup below, and run **Release ports** again with that target and tag. Every registry keeps versions forever: a version cannot be replaced, only followed by a new one.
+
+The Go module path is `github.com/ducminhquan/base32-key/go/v3`, because Go puts the major version in the module path from v2 on. A new npm major version (4.0.0) therefore also needs the Go module path changed to `/v4` (in `go/go.mod`, the imports in `go/` and the docs) in the same release.
 
 ### Kotlin: one-time setup on Maven Central
 
@@ -119,22 +128,19 @@ The Kotlin port is published as `io.github.ducminhquan:base32-key` through the [
    - `SIGNING_KEY_PASSWORD`: the key passphrase (leave it out if the key has none)
 5. Delete `signing-key.asc` from disk, and keep a backup of the key somewhere safe.
 
-### Kotlin: cutting a release
+### Kotlin: after the upload
 
-1. Bump `VERSION_NAME` in `kotlin/gradle.properties` and `VERSION` in `Base32Key.kt` (a test checks they match), with a line in `kotlin/CHANGELOG.md`. Merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `kotlin`.
-3. Approve the **kotlin-publish** job on the run page. The workflow has already tested the code and tagged `kotlin/vX.Y.Z`; the job signs the jar, sources and javadoc jars and uploads and releases them on Maven Central. A version that is already on Maven Central is skipped.
-4. The version shows on [central.sonatype.com](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key) right away and is downloadable within about 30 minutes. Maven Central releases are permanent: a version cannot be replaced or deleted, only followed by a new one. If the upload fails validation, the deployment is listed under _Publishing → Deployments_ on the portal with the reason; drop it there and run the workflow again.
+The version shows on [central.sonatype.com](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key) right away and is downloadable within about 30 minutes. If the upload fails validation, the deployment is listed under _Publishing → Deployments_ on the portal with the reason; drop it there and run **Release ports** again with target `kotlin`.
 
 ## Swift package
 
-The Swift package in `swift/` has no release step of its own. Its manifest, `Package.swift`, is at the repository root, and Swift Package Manager reads versions from the npm release tags (`vX.Y.Z`), so every npm release is also a Swift release from the same commit. It ignores the `python/`, `go/`, `rust/` and `dart/` tags. Releases before 3.3.0 have no `Package.swift`.
+The Swift package in `swift/` has no release step of its own. Its manifest, `Package.swift`, is at the repository root, and Swift Package Manager reads versions from the npm release tags (`vX.Y.Z`), so every npm release is also a Swift release from the same commit. It ignores the `python/`, `go/`, `rust/`, `dart/`, `kotlin/` and `dotnet/` tags. Releases before 3.3.0 have no `Package.swift`.
 
-Swift changes therefore ship with the next npm release. Use `feat`/`fix` commit messages for them as usual, so `npm run bump` picks the right version. A Swift-only fix still needs an npm version bump to reach Swift users.
+Swift changes therefore ship with the next release, like every other port. Use `feat`/`fix` commit messages for them as usual, so `npm run bump` picks the right version.
 
 ## .NET port
 
-`release-ports.yml` with target `dotnet` releases the packages in `dotnet/`: [Base32Key](https://www.nuget.org/packages/Base32Key) (the library) and [Base32Key.Tool](https://www.nuget.org/packages/Base32Key.Tool) (the `base32-key` dotnet tool). Their version is `<Version>` in `dotnet/Directory.Build.props`, separate from npm, and the tags are `dotnet/vX.Y.Z`.
+`release-ports.yml` with target `dotnet` releases the packages in `dotnet/`: [Base32Key](https://www.nuget.org/packages/Base32Key) (the library) and [Base32Key.Tool](https://www.nuget.org/packages/Base32Key.Tool) (the `base32-key` dotnet tool). Their version is `<Version>` in `dotnet/Directory.Build.props`, kept equal to the npm version by `npm run bump`, and the tags are `dotnet/vX.Y.Z`.
 
 The workflow pushes with [nuget.org trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): GitHub's OIDC token is exchanged for an API key that lives one hour, so no NuGet API key is stored in GitHub.
 
@@ -151,10 +157,6 @@ The workflow pushes with [nuget.org trusted publishing](https://learn.microsoft.
 3. In GitHub, _Settings → Secrets and variables → Actions → New repository secret_: name `NUGET_USER`, value your nuget.org username from step 1.
 4. In GitHub, _Settings → Environments → New environment_ `nuget`: tick **Required reviewers** and add yourself, so every push waits for your approval. You may also set **Deployment branches and tags** to `master` only.
 
-### Cutting a release
-
-1. Bump `<Version>` in `dotnet/Directory.Build.props`, add a section to `dotnet/CHANGELOG.md`, and merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `dotnet`.
-3. Approve the **dotnet-publish** job on the run page. The workflow has already tested, packed and tagged `dotnet/vX.Y.Z`; it then pushes both packages and their symbol packages. A version that is already on nuget.org is skipped. nuget.org validates and indexes a new version within a few minutes.
+The **dotnet-publish** job pushes both packages and their symbol packages after your approval. nuget.org validates and indexes a new version within a few minutes.
 
 nuget.org versions cannot be deleted, only unlisted, so a broken version is followed by a new one.

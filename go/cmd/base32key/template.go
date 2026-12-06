@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	base32key "github.com/ducminhquan/base32-key/go"
+	base32key "github.com/ducminhquan/base32-key/go/v3"
 )
 
 const secretEnv = "BASE32_KEY_SECRET"

@@ -3,11 +3,13 @@
 A Go port of [base32-key](https://github.com/ducminhquan/base32-key): the same alphabets, the same check digit per group and the same keys, tested against the shared [test-vectors.json](https://github.com/ducminhquan/base32-key/blob/master/test-vectors.json).
 
 ```sh
-go get github.com/ducminhquan/base32-key/go@latest
+go get github.com/ducminhquan/base32-key/go/v3@latest
 ```
 
+Coming from v1.3.0? The module moved to `/v3` when all ports switched to the npm version number; change the import path and nothing else.
+
 ```go
-import base32key "github.com/ducminhquan/base32-key/go"
+import base32key "github.com/ducminhquan/base32-key/go/v3"
 
 key, _ := base32key.FromHex("c0ffee", base32key.DefaultOptions) // "222ET-3ZZGN"
 hex, err := base32key.ToHex("222ET-3ZZGX", base32key.DefaultOptions)
@@ -73,7 +75,7 @@ base32key.Suggest("222TE-3ZZGN", base32key.DefaultOptions, 0) // ["222ET-3ZZGN"]
 ### Command line
 
 ```sh
-go install github.com/ducminhquan/base32-key/go/cmd/base32key@latest
+go install github.com/ducminhquan/base32-key/go/v3/cmd/base32key@latest
 base32key encode c0ffee                  # 222ET-3ZZGN
 base32key decode -normalize "222et 3zzgn"
 base32key validate -groups 4 -json K7RQX-2HMTD-9WCJA-PNE4F

@@ -1,7 +1,7 @@
 // Command base32key encodes, decodes, validates and generates Base32 keys,
 // with the same commands as the npm package's CLI.
 //
-//	go install github.com/ducminhquan/base32-key/go/cmd/base32key@latest
+//	go install github.com/ducminhquan/base32-key/go/v3/cmd/base32key@latest
 //	base32key encode c0ffee          # 222ET-3ZZGN
 //	base32key decode -normalize "222et 3zzgn"
 //	base32key validate -groups 4 K7RQX-2HMTD-9WCJA-PNE4F
@@ -24,7 +24,7 @@ import (
 	"strconv"
 	"strings"
 
-	base32key "github.com/ducminhquan/base32-key/go"
+	base32key "github.com/ducminhquan/base32-key/go/v3"
 )
 
 const usage = `Usage: base32key <command> [flags] [values...]

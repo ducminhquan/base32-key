@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Version jumps from 1.0.0 to 3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere. No API change: update the dependency to `base32-key = "3"`.
+
 ## v1.0.0 (2026-12-06)
 
 First release of the Rust port, with the same features as the Python and Go ports 1.3.0:

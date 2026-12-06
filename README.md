@@ -10,7 +10,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
-[![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go/v3.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go/v3)
 [![crates.io](https://img.shields.io/crates/v/base32-key.svg)](https://crates.io/crates/base32-key)
 [![docs.rs](https://img.shields.io/docsrs/base32-key)](https://docs.rs/base32-key)
 [![Swift](https://github.com/ducminhquan/base32-key/actions/workflows/swift.yml/badge.svg)](swift/)
@@ -346,9 +346,11 @@ import vectors from 'base32-key/test-vectors.json' with { type: 'json' };
 
 The [python](python/), [go](go/), [swift](swift/) and [rust](rust/) folders hold ports with the same features except the browser helpers: hex and bytes encoding, per-group errors, `normalize`, `case: 'auto'`, `groups`, prefixes, input formatting, typo suggestions, random and signed keys, and key templates. The Python, Go and Rust ports also have a CLI. They pass the same [test-vectors.json](test-vectors.json), so a key made in one language decodes in the others.
 
-    pip install base32-key                              # Python 3.9+
-    go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
-    cargo add base32-key                                # Rust 1.85+
+    pip install base32-key                                 # Python 3.9+
+    go get github.com/ducminhquan/base32-key/go/v3@latest  # Go 1.22+
+    cargo add base32-key                                   # Rust 1.85+
+
+From 3.3.0 on, the npm package and every port share one version number: version 3.3.0 of any port has the same features and makes the same keys as base32-key 3.3.0 on npm. The ports jumped to 3.3.0 from their own numbers (Python and Go 1.3.0, Rust and Dart 1.0.0). For Go this changes the import path to `github.com/ducminhquan/base32-key/go/v3`, since Go puts the major version in the module path.
 
 For Swift (5.9+, iOS, macOS and Linux), add `https://github.com/ducminhquan/base32-key` with Swift Package Manager, version 3.3.0 or later. The Swift package uses the same version tags as the npm package.
 
@@ -358,7 +360,12 @@ The [dart](dart/) folder holds a pure Dart port with the same library features (
 
 The [kotlin](kotlin/) folder holds a Kotlin/JVM port with the same library features (no CLI), usable from Kotlin, Java 8+ and Android:
 
-    implementation("io.github.ducminhquan:base32-key:1.0.0")  // Gradle
+    implementation("io.github.ducminhquan:base32-key:3.3.0")  // Gradle
+
+The [dotnet](dotnet/) folder holds a C# port with the same features, for .NET Standard 2.0 and .NET 10, and a `base32-key` dotnet tool:
+
+    dotnet add package Base32Key                        # .NET Standard 2.0+, .NET 10
+    dotnet tool install -g Base32Key.Tool               # the CLI
 
 The [dotnet](dotnet/) folder holds a C# port with the same features, for .NET Standard 2.0 and .NET 10, and a `base32-key` dotnet tool:
 

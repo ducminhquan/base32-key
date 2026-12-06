@@ -1,8 +1,8 @@
 # Changelog
 
-## v1.0.0 (unreleased)
+## Unreleased
 
-First release of the .NET port, with the same features as the npm package (except the browser helpers) and the Python and Go ports:
+First release of the .NET port, at version 3.3.0 like the npm package and every other port (they all share one version number from now on), with the same features as the npm package (except the browser helpers) and the Python and Go ports:
 
 - `Keys.FromHex`, `ToHex`, `FromBytes`, `ToBytes` (with `withLength` or a fixed `length`) and `Validate`, with per-group errors (`Base32KeyException.Code` and `InvalidGroups`).
 - `KeyOptions`: `Grouped`, `Checked`, `Case` (`Upper`, `Lower`, `Auto` when decoding), `Prefix`, `Normalize` and `Groups`.
