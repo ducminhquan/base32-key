@@ -12,3 +12,8 @@ __pycache__/
 python/dist/
 python/build/
 .hypothesis/
+
+# Swift
+.build/
+.swiftpm/
+Package.resolved
