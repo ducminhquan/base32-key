@@ -199,7 +199,7 @@ Lowercase ungrouped: `s3995e8j595zwchu7knmcbwc3pj7megrnuzfmkbdv`
 
 ## Extensions
 
-The encoding above is all a decoder needs. The layouts below are built on top of it. The npm package and the Python, Go and Kotlin ports implement them in the same way, and [test-vectors.json](test-vectors.json) checks each one.
+The encoding above is all a decoder needs. The layouts below are built on top of it. The npm package and the Python, Go, Swift, Rust, Dart and Kotlin ports implement them in the same way, and [test-vectors.json](test-vectors.json) checks each one.
 
 ### Length-prefixed bytes (`withLength`)
 

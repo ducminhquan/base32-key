@@ -1,0 +1,48 @@
+name: Swift
+
+# The Swift port in swift/, checked against the shared test-vectors.json.
+on:
+  push:
+    branches: [master]
+    paths:
+      - Package.swift
+      - 'swift/**'
+      - test-vectors.json
+      - .github/workflows/swift.yml
+  pull_request:
+    paths:
+      - Package.swift
+      - 'swift/**'
+      - test-vectors.json
+      - .github/workflows/swift.yml
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest toolchain Package.swift allows, and the latest release.
+          - swift: '5.9'
+            image: swift:5.9-jammy@sha256:006635153a77dfc9d096dfc954b362d9017f1560d74c357100b50429bf5174c7
+          - swift: '6.4'
+            image: swift:6.4-noble@sha256:2bc2056cd84d930f86b8a292858f7696b0e469e95d06cd74f4a542666dd32222
+    name: linux (Swift ${{ matrix.swift }})
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift build -Xswiftc -warnings-as-errors
+      - run: swift test
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift --version
+      - run: swift test
+      - name: Build for iOS
+        run: xcodebuild build -quiet -scheme Base32Key -destination 'generic/platform=iOS' -skipPackagePluginValidation

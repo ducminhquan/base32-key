@@ -12,6 +12,13 @@ __pycache__/
 python/dist/
 python/build/
 .hypothesis/
+
+rust/target/
+# Swift
+.build/
+.swiftpm/
+Package.resolved
+# Kotlin
 kotlin/build/
 kotlin/.gradle/
 kotlin/.kotlin/
