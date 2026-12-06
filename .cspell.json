@@ -33,6 +33,7 @@
     "neighbouring",
     "npmjs",
     "prettierignore",
+    "pubspec",
     "pypi",
     "pyproject",
     "sandboxed",
@@ -41,7 +42,11 @@
     "ucgu",
     "unstub",
     "untracked",
-    "ZZGN"
+    "ZZGN",
+    "keyid",
+    "keyserver",
+    "openpgp",
+    "sonatype"
   ],
   "flagWords": [],
   "ignorePaths": [

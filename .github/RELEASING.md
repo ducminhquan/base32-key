@@ -41,9 +41,9 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 - To stage an existing tag again (for example after a rejected version or a trusted publisher fix), run the workflow and enter the tag.
 - Staged publishing needs npm 11.15.0 or later and a GitHub-hosted runner. The publish job uses Node 24 and upgrades npm if it is older.
 
-## Python and Go ports
+## Python, Go, Rust, Dart and Kotlin ports
 
-[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/` and `go/`. Their versions are separate from the npm package.
+[`.github/workflows/release-ports.yml`](workflows/release-ports.yml) releases the ports in `python/`, `go/`, `rust/`, `dart/` and `kotlin/`. Their versions are separate from the npm package.
 
 ### One-time setup on PyPI
 
@@ -59,14 +59,78 @@ To force a specific bump, use `npm run bump -- --release-as minor` (or `major`, 
 
 Go needs no setup: a Go module is published by pushing a tag, and the Go module proxy picks it up.
 
+### One-time setup on crates.io
+
+crates.io only allows trusted publishing for a crate that already exists, so the first version (`base32-key` 1.0.0) is published with an API token, once:
+
+1. Sign in to [crates.io](https://crates.io) with GitHub and verify your email address under _Account Settings_ (crates.io refuses uploads without it).
+2. Open [API Tokens](https://crates.io/settings/tokens) → **New Token**: name `base32-key first publish`, expiration 7 days, scopes **publish-new** and **publish-update**, crate `base32-key`. Copy the token.
+3. In GitHub, _Settings → Environments → New environment_ `crates-io`. Tick **Required reviewers** and add yourself, and set **Deployment branches and tags** to `master` (the workflow runs from `master`). Under **Environment secrets** add `CRATES_IO_FIRST_PUBLISH_TOKEN` with the token.
+4. Run the release (below) with target `rust` and approve the **rust-publish** job.
+5. Once 1.0.0 is on crates.io: open the [crate settings](https://crates.io/crates/base32-key/settings) → **Trusted Publishing** → **Add**, GitHub, owner `ducminhquan`, repository `base32-key`, workflow `release-ports.yml`, environment `crates-io`. Then delete the `CRATES_IO_FIRST_PUBLISH_TOKEN` secret and revoke the token on crates.io. Optionally tick _Require trusted publishing_ in the crate settings so tokens can no longer publish.
+
+Later releases get a 30-minute token from [rust-lang/crates-io-auth-action](https://github.com/rust-lang/crates-io-auth-action), and nothing is stored in GitHub.
+
+### One-time setup on pub.dev (Dart)
+
+pub.dev only automates publishing for a package that already exists, so the first version is uploaded by hand.
+
+1. Publish 1.0.0 from a computer with the Dart SDK, signed in with the Google account that should own the package: `cd dart && dart pub publish`. Optionally move the package to a [verified publisher](https://dart.dev/tools/pub/verified-publishers) afterwards.
+2. On [pub.dev/packages/base32_key/admin](https://pub.dev/packages/base32_key/admin), under **Automated publishing**, tick **Enable publishing from GitHub Actions** and fill in:
+   - Repository: `ducminhquan/base32-key`
+   - Tag pattern: `dart/v{{version}}`
+   - Tick **Enable publishing from push events** and **Enable publishing from workflow_dispatch events** (the release workflow starts the upload with a dispatch on the tag).
+   - Tick **Require GitHub Actions environment**, environment `pub.dev`.
+3. In GitHub, _Settings → Environments → New environment_ `pub.dev`, tick **Required reviewers** and add yourself, so every upload waits for your approval. You may also limit **Deployment branches and tags** to tags matching `dart/v*`.
+
 ### Cutting a release
 
-1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), and/or `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`). Merge to `master`.
-2. _Actions → Release ports → Run workflow_, branch `master`, target `both`, `python` or `go`.
+1. Bump the version: `version` in `python/pyproject.toml` (with a line in `python/CHANGELOG.md`), `Version` in `go/version.go` (with a line in `go/CHANGELOG.md`), `version` in `rust/Cargo.toml` (with a line in `rust/CHANGELOG.md`; run `cargo check` so `rust/Cargo.lock` follows) and/or `version` in `dart/pubspec.yaml` and `packageVersion` in `dart/lib/src/version.dart` (with a line in `dart/CHANGELOG.md`). Merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `all`, `python`, `go`, `rust` or `dart`.
 3. Python: if the `pypi` environment has required reviewers, approve the **python-publish** job on the run page. The workflow tags `python/vX.Y.Z` and uploads to PyPI with attestations. A version that is already on PyPI is skipped.
-4. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
+4. Rust: approve the **rust-publish** job of the `crates-io` environment. The workflow tags `rust/vX.Y.Z` and publishes to crates.io; docs.rs builds the documentation a few minutes later. A version that is already on crates.io is skipped. A published version cannot be replaced, only yanked.
+5. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
+6. Dart: the workflow tags `dart/vX.Y.Z` and starts **Publish Dart package** on that tag. Approve its **Publish to pub.dev** job in the `pub.dev` environment. A version that is already on pub.dev is skipped. Pushing a `dart/v*` tag by hand also starts the upload. pub.dev versions are permanent too.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+
+### Kotlin: one-time setup on Maven Central
+
+The Kotlin port is published as `io.github.ducminhquan:base32-key` through the [Central Portal](https://central.sonatype.com). Maven Central needs a verified namespace, a GPG signature on every file and a token for the upload.
+
+1. Sign in to [central.sonatype.com](https://central.sonatype.com) **with GitHub** (as `ducminhquan`). The namespace `io.github.ducminhquan` is then created and verified for you; check it under _Publishing → Namespaces_. (With an email sign-in, add the namespace yourself and verify it by creating the temporary public repository the portal names.)
+2. Make a user token: _avatar → View Account → Generate User Token_. Copy the username and the password it shows; they are shown only once.
+3. Make a GPG key for signing, on your own computer:
+
+   ```sh
+   gpg --quick-gen-key "base32-key release <you@example.com>" ed25519 sign 3y
+   gpg --list-secret-keys --keyid-format long          # note the key id after "ed25519/"
+   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
+   gpg --keyserver keys.openpgp.org --send-keys <KEY_ID>
+   gpg --armor --export-secret-keys <KEY_ID> > signing-key.asc
+   ```
+
+   Maven Central looks the public key up on these key servers, so the upload fails until it is there. keys.openpgp.org also sends a mail to confirm the address.
+
+4. In GitHub, _Settings → Environments → New environment_ `maven-central`. Tick **Required reviewers** and add yourself, and set **Deployment branches and tags** to `master` only. Then add these **environment secrets** (not repository secrets, so they are only readable after you approve):
+   - `MAVEN_CENTRAL_USERNAME`: the token username from step 2
+   - `MAVEN_CENTRAL_PASSWORD`: the token password from step 2
+   - `SIGNING_KEY`: the whole content of `signing-key.asc`, including the `-----BEGIN PGP PRIVATE KEY BLOCK-----` lines
+   - `SIGNING_KEY_PASSWORD`: the key passphrase (leave it out if the key has none)
+5. Delete `signing-key.asc` from disk, and keep a backup of the key somewhere safe.
+
+### Kotlin: cutting a release
+
+1. Bump `VERSION_NAME` in `kotlin/gradle.properties` and `VERSION` in `Base32Key.kt` (a test checks they match), with a line in `kotlin/CHANGELOG.md`. Merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `kotlin`.
+3. Approve the **kotlin-publish** job on the run page. The workflow has already tested the code and tagged `kotlin/vX.Y.Z`; the job signs the jar, sources and javadoc jars and uploads and releases them on Maven Central. A version that is already on Maven Central is skipped.
+4. The version shows on [central.sonatype.com](https://central.sonatype.com/artifact/io.github.ducminhquan/base32-key) right away and is downloadable within about 30 minutes. Maven Central releases are permanent: a version cannot be replaced or deleted, only followed by a new one. If the upload fails validation, the deployment is listed under _Publishing → Deployments_ on the portal with the reason; drop it there and run the workflow again.
+
+## Swift package
+
+The Swift package in `swift/` has no release step of its own. Its manifest, `Package.swift`, is at the repository root, and Swift Package Manager reads versions from the npm release tags (`vX.Y.Z`), so every npm release is also a Swift release from the same commit. It ignores the `python/`, `go/`, `rust/` and `dart/` tags. Releases before 3.3.0 have no `Package.swift`.
+
+Swift changes therefore ship with the next npm release. Use `feat`/`fix` commit messages for them as usual, so `npm run bump` picks the right version. A Swift-only fix still needs an npm version bump to reach Swift users.
 
 ## .NET port
 

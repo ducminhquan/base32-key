@@ -20,6 +20,29 @@ updates:
     groups:
       python-tools:
         patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /rust
+    schedule:
+      interval: weekly
+    groups:
+      rust-dependencies:
+        patterns: ['*']
+  # Dart port: dev dependencies (the library only depends on package:crypto).
+  - package-ecosystem: pub
+    directory: /dart
+    schedule:
+      interval: weekly
+    groups:
+      dart:
+        patterns: ['*']
+  # Gradle plugins and the wrapper of the Kotlin port.
+  - package-ecosystem: gradle
+    directory: /kotlin
+    schedule:
+      interval: weekly
+    groups:
+      kotlin-build:
+        patterns: ['*']
   - package-ecosystem: nuget
     directory: /dotnet
     schedule:
