@@ -81,7 +81,7 @@ export function writeChangelogVersion(entry, contents, version, date) {
   const unreleased = /^## +Unreleased *$/im;
   if (unreleased.test(contents)) return contents.replace(unreleased, title);
   const existing = new RegExp(
-    `^## +v?${version.replace(/\./g, '\\.')}(?:\\s|$)`,
+    `^## +v?${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`,
     'm'
   );
   if (existing.test(contents)) return contents;

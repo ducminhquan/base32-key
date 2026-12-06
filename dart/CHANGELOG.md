@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Version jumps from 1.0.0 to 3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere. No API change: update the dependency to `base32_key: ^3.3.0`.
+- Version jumps from 1.0.0 to 3.3.0 (versions 1.0.1 to 3.2.0 were never published for Dart). From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere. No API change: update the dependency to `base32_key: ^3.3.0`.
 
 ## 1.0.0
 
