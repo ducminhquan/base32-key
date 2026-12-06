@@ -12,3 +12,6 @@ __pycache__/
 python/dist/
 python/build/
 .hypothesis/
+kotlin/build/
+kotlin/.gradle/
+kotlin/.kotlin/
