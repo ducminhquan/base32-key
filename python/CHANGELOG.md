@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 (2026-12-06)
 
 - Version jumps from 1.3.0 to 3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere. No API change: upgrading from 1.3.0 needs nothing else.
 

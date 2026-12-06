@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v3.3.0 (2026-12-06)
 
 First release of the .NET port, at version 3.3.0 like the npm package and every other port (they all share one version number from now on), with the same features as the npm package (except the browser helpers) and the Python and Go ports:
 
