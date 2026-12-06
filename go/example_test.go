@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	base32key "github.com/ducminhquan/base32-key/go"
+	base32key "github.com/ducminhquan/base32-key/go/v3"
 )
 
 func ExampleFromHex() {

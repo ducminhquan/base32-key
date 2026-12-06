@@ -16,7 +16,7 @@ import javax.crypto.spec.SecretKeySpec
  */
 public object Base32Key {
     /** The library version. */
-    public const val VERSION: String = "1.0.0"
+    public const val VERSION: String = "3.2.0"
 
     /** The uppercase alphabet. */
     public const val UPPER: String = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"

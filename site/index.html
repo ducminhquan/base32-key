@@ -430,13 +430,13 @@ verify_key(key, "s3cret")               # b'\x00\x00\x01*'</code></pre>
 
         <h3>
           Go 1.22+ (<a
-            href="https://pkg.go.dev/github.com/ducminhquan/base32-key/go"
+            href="https://pkg.go.dev/github.com/ducminhquan/base32-key/go/v3"
             >pkg.go.dev</a
           >)
         </h3>
-        <pre><code>go get github.com/ducminhquan/base32-key/go@latest
+        <pre><code>go get github.com/ducminhquan/base32-key/go/v3@latest
 
-import base32key "github.com/ducminhquan/base32-key/go"
+import base32key "github.com/ducminhquan/base32-key/go/v3"
 
 key, _ := base32key.FromHex("c0ffee", base32key.DefaultOptions) // "222ET-3ZZGN"
 res := base32key.Validate("222ET-3ZZGX", base32key.DefaultOptions)
@@ -446,7 +446,7 @@ base32key.Suggest("222TE-3ZZGN", base32key.DefaultOptions, 0) // ["222ET-3ZZGN"]
         <h3>Command line</h3>
         <pre><code>npx base32-key encode c0ffee         # Node.js
 python -m base32_key decode 222ET-3ZZGN
-go install github.com/ducminhquan/base32-key/go/cmd/base32key@latest
+go install github.com/ducminhquan/base32-key/go/v3/cmd/base32key@latest
 base32key generate -count 5</code></pre>
       </section>
     </main>
