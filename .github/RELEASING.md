@@ -67,3 +67,30 @@ Go needs no setup: a Go module is published by pushing a tag, and the Go module 
 4. Go: the workflow tags `go/vX.Y.Z` and asks proxy.golang.org to fetch it. It shows on [pkg.go.dev](https://pkg.go.dev/github.com/ducminhquan/base32-key/go) within a few minutes. Go module versions are permanent: a pushed tag cannot be replaced, only followed by a new version.
 
 The Go module stays on major version 1. A breaking change would need the module path `github.com/ducminhquan/base32-key/go/v2`.
+
+## .NET port
+
+`release-ports.yml` with target `dotnet` releases the packages in `dotnet/`: [Base32Key](https://www.nuget.org/packages/Base32Key) (the library) and [Base32Key.Tool](https://www.nuget.org/packages/Base32Key.Tool) (the `base32-key` dotnet tool). Their version is `<Version>` in `dotnet/Directory.Build.props`, separate from npm, and the tags are `dotnet/vX.Y.Z`.
+
+The workflow pushes with [nuget.org trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): GitHub's OIDC token is exchanged for an API key that lives one hour, so no NuGet API key is stored in GitHub.
+
+### One-time setup on nuget.org
+
+1. Sign in to [nuget.org](https://www.nuget.org) (with a Microsoft account; turn on two-factor authentication). Note your **username** (profile name, not the email), shown top right.
+2. Click your username → **Trusted Publishing** → **Create**, and fill in:
+   - Policy name: `base32-key`
+   - Package owner: yourself
+   - Repository Owner: `ducminhquan`
+   - Repository: `base32-key`
+   - Workflow File: `release-ports.yml` (the file name only)
+   - Environment: `nuget`
+3. In GitHub, _Settings → Secrets and variables → Actions → New repository secret_: name `NUGET_USER`, value your nuget.org username from step 1.
+4. In GitHub, _Settings → Environments → New environment_ `nuget`: tick **Required reviewers** and add yourself, so every push waits for your approval. You may also set **Deployment branches and tags** to `master` only.
+
+### Cutting a release
+
+1. Bump `<Version>` in `dotnet/Directory.Build.props`, add a section to `dotnet/CHANGELOG.md`, and merge to `master`.
+2. _Actions → Release ports → Run workflow_, branch `master`, target `dotnet`.
+3. Approve the **dotnet-publish** job on the run page. The workflow has already tested, packed and tagged `dotnet/vX.Y.Z`; it then pushes both packages and their symbol packages. A version that is already on nuget.org is skipped. nuget.org validates and indexes a new version within a few minutes.
+
+nuget.org versions cannot be deleted, only unlisted, so a broken version is followed by a new one.

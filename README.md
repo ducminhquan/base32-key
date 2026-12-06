@@ -11,6 +11,7 @@ Human-friendly keys such as `222ET-3ZZGN` for product keys, vouchers and codes p
 [![npm](https://img.shields.io/npm/v/base32-key.svg)](https://www.npmjs.com/package/base32-key)
 [![PyPI](https://img.shields.io/pypi/v/base32-key.svg)](https://pypi.org/project/base32-key/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/ducminhquan/base32-key/go.svg)](https://pkg.go.dev/github.com/ducminhquan/base32-key/go)
+[![NuGet](https://img.shields.io/nuget/v/Base32Key.svg)](https://www.nuget.org/packages/Base32Key)
 
 **[Try it in the browser](https://ducminhquan.github.io/base32-key/)** · [API reference](https://ducminhquan.github.io/base32-key/api/)
 
@@ -342,6 +343,11 @@ The [python](python/) and [go](go/) folders hold ports with the same features ex
 
     pip install base32-key                              # Python 3.9+
     go get github.com/ducminhquan/base32-key/go@latest  # Go 1.22+
+
+The [dotnet](dotnet/) folder holds a C# port with the same features, for .NET Standard 2.0 and .NET 10, and a `base32-key` dotnet tool:
+
+    dotnet add package Base32Key                        # .NET Standard 2.0+, .NET 10
+    dotnet tool install -g Base32Key.Tool               # the CLI
 
 ## Specification
 

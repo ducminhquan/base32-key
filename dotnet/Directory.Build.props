@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <!-- The version of the NuGet packages. The release workflow tags dotnet/v<Version>. -->
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Authors>ducminhquan</Authors>
+    <Copyright>Copyright (c) 2019 QuanNDM2</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ducminhquan/base32-key/tree/master/dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ducminhquan/base32-key</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>base32;product-key;license-key;voucher;coupon;checksum;crc;hmac;key-template</PackageTags>
+  </PropertyGroup>
+</Project>

@@ -20,6 +20,13 @@ updates:
     groups:
       python-tools:
         patterns: ['*']
+  - package-ecosystem: nuget
+    directory: /dotnet
+    schedule:
+      interval: weekly
+    groups:
+      dotnet:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

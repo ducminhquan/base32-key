@@ -1,4 +1,4 @@
-# Releases the Python and Go ports.
+# Releases the Python, Go and .NET ports.
 #
 # Actions -> Release ports -> Run workflow on master, then pick a target.
 #
@@ -10,6 +10,11 @@
 # - Go: the version comes from go/version.go. The workflow runs the tests,
 #   tags go/vX.Y.Z (the tag format Go needs for a module in a subfolder) and
 #   asks the Go module proxy to fetch it, so it shows on pkg.go.dev.
+# - .NET: the version comes from dotnet/Directory.Build.props. The workflow
+#   runs the tests, packs Base32Key and Base32Key.Tool, tags dotnet/vX.Y.Z and
+#   pushes both to nuget.org with trusted publishing (OIDC, no stored API
+#   key). The push job uses the "nuget" environment: add yourself as a
+#   required reviewer there so every push waits for your approval.
 #
 # See .github/RELEASING.md.
 
@@ -23,7 +28,7 @@ on:
         required: true
         default: both
         type: choice
-        options: [both, python, go]
+        options: [both, python, go, dotnet]
 
 permissions:
   contents: read
@@ -34,7 +39,7 @@ concurrency:
 
 jobs:
   python-build:
-    if: inputs.target != 'go'
+    if: inputs.target == 'both' || inputs.target == 'python'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the python/v* tag
@@ -125,7 +130,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   go:
-    if: inputs.target != 'python'
+    if: inputs.target == 'both' || inputs.target == 'go'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the go/v* tag
@@ -177,4 +182,125 @@ jobs:
             echo "\`go get github.com/ducminhquan/base32-key/go@v$VERSION\`"
             echo
             echo "https://pkg.go.dev/github.com/ducminhquan/base32-key/go@v$VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  dotnet-build:
+    if: inputs.target == 'dotnet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the dotnet/v* tag
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      live: ${{ steps.version.outputs.live }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Read the version
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::Run the workflow on master (got $GITHUB_REF)"
+            exit 1
+          fi
+          VERSION="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' dotnet/Directory.Build.props)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read the version from dotnet/Directory.Build.props"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          LIVE=true
+          for ID in base32key base32key.tool; do
+            STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$ID/$VERSION/$ID.nuspec")"
+            if [ "$STATUS" != "200" ]; then
+              LIVE=false
+            fi
+          done
+          echo "live=$LIVE" >> "$GITHUB_OUTPUT"
+          if [ "$LIVE" = "true" ]; then
+            echo "::notice::Base32Key $VERSION is already on nuget.org, skipping the push"
+          fi
+
+      - name: Test and pack
+        working-directory: dotnet
+        run: |
+          dotnet restore --locked-mode
+          dotnet build --no-restore -c Release
+          dotnet test --no-build -c Release --solution Base32Key.slnx
+          dotnet pack --no-build -c Release -o artifacts
+
+      - name: Tag dotnet/v${{ steps.version.outputs.version }}
+        env:
+          TAG: dotnet/v${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              if [ "${{ steps.version.outputs.live }}" = "true" ]; then
+                echo "Tag $TAG exists and the version is live; nothing to do"
+                exit 0
+              fi
+              echo "::error::Tag $TAG already exists on another commit. Bump dotnet/Directory.Build.props first."
+              exit 1
+            fi
+            echo "Tag $TAG already points at master"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "chore(release): $TAG"
+          git push origin "refs/tags/$TAG"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-packages
+          path: dotnet/artifacts/
+          if-no-files-found: error
+
+  dotnet-publish:
+    needs: dotnet-build
+    if: needs.dotnet-build.outputs.live == 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Base32Key/${{ needs.dotnet-build.outputs.version }}
+    permissions:
+      id-token: write # nuget.org trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-packages
+          path: artifacts/
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # Exchanges the GitHub OIDC token for a nuget.org API key that lives one hour.
+      - name: Log in to nuget.org
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          # The .snupkg symbol packages next to them are pushed too.
+          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate
+          {
+            echo "### NuGet ${{ needs.dotnet-build.outputs.version }}"
+            echo
+            echo "- https://www.nuget.org/packages/Base32Key/${{ needs.dotnet-build.outputs.version }}"
+            echo "- https://www.nuget.org/packages/Base32Key.Tool/${{ needs.dotnet-build.outputs.version }}"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -12,3 +12,6 @@ __pycache__/
 python/dist/
 python/build/
 .hypothesis/
+dotnet/**/bin/
+dotnet/**/obj/
+dotnet/**/TestResults/
