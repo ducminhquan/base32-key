@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [3.3.1](https://github.com/ducminhquan/base32-key/compare/v3.3.0...v3.3.1) (2027-01-01)
+
+### Bug Fixes
+
+* **deps:** patch System.Text.Json and update Rust and dev dependencies ([#59](https://github.com/ducminhquan/base32-key/issues/59)) ([c258a43](https://github.com/ducminhquan/base32-key/commit/c258a43b3630d7462ba0f9f1df31f102bdec52d1))
+
 ## [3.3.0](https://github.com/ducminhquan/base32-key/compare/v3.2.0...v3.3.0) (2026-12-06)
 
 ### Features
