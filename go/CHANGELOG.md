@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.3.1 (2027-01-01)
+
+- Released together with the npm package and the other ports, which all share this version. See the [release notes](https://github.com/ducminhquan/base32-key/releases/tag/v3.3.1).
+
 ## v3.3.0 (2026-12-06)
 
 - Version jumps from v1.3.0 to v3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere.

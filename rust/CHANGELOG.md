@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.3.1 (2027-01-01)
+
+- Update dependencies: `hmac` 0.13, `sha2` 0.11 and `getrandom` 0.4. No API change.
+
 ## v3.3.0 (2026-12-06)
 
 - Version jumps from 1.0.0 to 3.3.0. From this version on, the npm package and every port (Python, Go, Rust, Dart, Kotlin, .NET and Swift) share one version number, so the same version means the same features and keys everywhere. No API change: update the dependency to `base32-key = "3"`.
