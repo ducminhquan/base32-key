@@ -1,5 +1,5 @@
 // Property-based tests: each property runs against many random inputs.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 
 import { fromBigInt, toBigInt } from './bigint';
