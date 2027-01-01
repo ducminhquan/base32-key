@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm") version "2.5.0"
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
     id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
