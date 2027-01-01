@@ -50,6 +50,11 @@ updates:
     groups:
       dotnet:
         patterns: ['*']
+    ignore:
+      # System.Text.Json 11 warns in every .NET 8 and 9 app that uses the
+      # package. 10.0.x still gets security fixes.
+      - dependency-name: System.Text.Json
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
